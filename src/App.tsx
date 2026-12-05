@@ -18,8 +18,21 @@ const VALID_PAGES: WebsitePage[] = [
   'support',
 ];
 
+function getBasePath(): string {
+  const pathname = window.location.pathname;
+  const repoSegment = '/DevDesk/';
+  return pathname.startsWith(repoSegment) ? repoSegment : '/';
+}
+
+function getAppUrl(path: string): string {
+  const base = getBasePath();
+  return `${base}${path.replace(/^\/+/, '')}`;
+}
+
 function parseInitialRoute(): { mode: AppMode; page: WebsitePage } {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const base = getBasePath();
+  const path = (base === '/' ? window.location.pathname : window.location.pathname.slice(base.length - 1))
+    .replace(/\/+$/, '') || '/';
   if (path === '/app' || path.startsWith('/app/')) {
     return { mode: 'workspace', page: 'home' };
   }
@@ -48,14 +61,14 @@ const AppViewport: React.FC = () => {
 
   const launchWorkspace = () => {
     setMode('workspace');
-    window.history.pushState({}, '', '/app');
+    window.history.pushState({}, '', getAppUrl('/app'));
     window.scrollTo({ top: 0 });
   };
 
   const goToWebsite = (targetPage: WebsitePage = 'home') => {
     setMode('website');
     setPage(targetPage);
-    window.history.pushState({}, '', targetPage === 'home' ? '/' : `/${targetPage}`);
+    window.history.pushState({}, '', getAppUrl(targetPage === 'home' ? '/' : `/${targetPage}`));
     window.scrollTo({ top: 0 });
   };
 
@@ -68,7 +81,7 @@ const AppViewport: React.FC = () => {
           activePage={page}
           onChangePage={(p) => {
             setPage(p);
-            window.history.pushState({}, '', p === 'home' ? '/' : `/${p}`);
+            window.history.pushState({}, '', getAppUrl(p === 'home' ? '/' : `/${p}`));
           }}
           onLaunchApp={launchWorkspace}
         />
